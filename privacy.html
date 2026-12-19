@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · Skyblock Client</title>
+<meta name="description" content="What Skyblock Client does and doesn&#x27;t do with your data.">
+<meta property="og:title" content="Skyblock Client">
+<meta property="og:description" content="What Skyblock Client does and doesn&#x27;t do with your data.">
+<meta property="og:image" content="assets/logo.svg">
+<meta name="theme-color" content="#7c5cff">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/logo.svg" alt=""><span>Skyblock Client</span></a>
+  <nav class="links"><a href="index.html">Home</a><a href="index.html#features">Features</a><a href="guide.html">Setup guide</a><a href="index.html#faq">FAQ</a><a href="privacy.html" class="on">Privacy</a><a href="#" data-source>Source</a></nav>
+  <button class="icon-btn menu-btn" id="menu" aria-label="Menu">☰</button>
+  <button class="icon-btn" id="theme" aria-label="Light or dark">☀</button>
+</div></header>
+<main>
+<div class="wrap doc" style="padding-top:40px">
+  <span class="eyebrow">Privacy</span>
+  <h1 style="font-size:clamp(30px,5vw,46px)">Your data stays on your phone</h1>
+  <ul>
+    <li><b>No analytics, no trackers, no servers of our own.</b> No ads.</li>
+    <li><b>Your Microsoft password is never seen or stored by the app.</b> You sign in on Microsoft's own page; only the sign-in token is kept, encrypted with AES-256 and a key locked in Android's secure storage.</li>
+    <li><b>Settings, drafts and chat logs are encrypted</b> on the phone.</li>
+    <li><b>The app only talks to:</b> the game server, Microsoft / Mojang sign-in, skyblock.net (forums, wiki, islands), and only if you turn them on: Mojang's downloads (resource pack, music), Discord (when you send a report) and open-meteo.com (a weather live background).</li>
+    <li><b>Feedback and bug reports</b> are only sent when you press Send, and say exactly what's included.</li>
+    <li><b>Sign out everywhere</b> (Settings › Backup › Privacy &amp; security) removes every account and cookie from the phone.</li>
+  </ul>
+  <p>Questions? Open an issue on the <a href="#" data-source>source code</a> page.</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+  <div>© <span id="year"></span> Skyblock Client · GPL-3.0 · Not affiliated with skyblock.net, Mojang or Microsoft.</div>
+  <div><a href="guide.html">Setup guide</a> · <a href="privacy.html">Privacy</a> · <a href="#" data-source>Source code</a></div>
+</div></footer>
+<script src="script.js"></script>
+</body>
+</html>

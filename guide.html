@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setup guide · Skyblock Client</title>
+<meta name="description" content="How to install and set up Skyblock Client.">
+<meta property="og:title" content="Skyblock Client">
+<meta property="og:description" content="How to install and set up Skyblock Client.">
+<meta property="og:image" content="assets/logo.svg">
+<meta name="theme-color" content="#7c5cff">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/logo.svg" alt=""><span>Skyblock Client</span></a>
+  <nav class="links"><a href="index.html">Home</a><a href="index.html#features">Features</a><a href="guide.html" class="on">Setup guide</a><a href="index.html#faq">FAQ</a><a href="privacy.html">Privacy</a><a href="#" data-source>Source</a></nav>
+  <button class="icon-btn menu-btn" id="menu" aria-label="Menu">☰</button>
+  <button class="icon-btn" id="theme" aria-label="Light or dark">☀</button>
+</div></header>
+<main>
+<div class="wrap doc" style="padding-top:40px">
+  <span class="eyebrow">Setup guide</span>
+  <h1 style="font-size:clamp(30px,5vw,46px)">Get Skyblock Client running</h1>
+  <p class="lead">From download to playing in a few minutes.</p>
+  <h2>1. Install it (Android)</h2>
+  <div class="steps">
+    <div class="card step"><h3>Download the APK</h3><p>Tap <a href="#" data-download>Download for Android</a>. The file comes from the project's GitHub releases.</p></div>
+    <div class="card step"><h3>Allow the install</h3><p>Open the file. If Android asks, allow your browser or Files app to <b>install unknown apps</b> (Settings › Apps › Special access). You can turn it off again afterwards.</p></div>
+    <div class="card step"><h3>Open the app</h3><p>The first-run setup takes a minute: your account, the game version, the resource pack (for the real game pictures) and a theme. Everything can be changed later in Settings.</p></div>
+  </div>
+  <h2>2. Sign in and join</h2>
+  <ul><li>Server tab › <b>Connect</b>. The first time, sign in with your Microsoft account on Microsoft's own page.</li><li>Hold <b>Connect</b> to choose which account to join with.</li><li>Forums and Wiki: sign in from their ☰ menu › Account to post, react and edit.</li><li>Islands: type <code>/link</code> in game and tap the link. It opens in the Islands tab.</li></ul>
+  <h2>3. Make it yours</h2>
+  <ul>
+    <li><b>Themes:</b> Settings › Customization › App theme. Black &amp; White follows your phone; make your own with the theme creator and share it as a QR code.</li>
+    <li><b>Menus:</b> every ☰ menu has <b>Edit menu</b>. Move parts up or down, or hide them.</li>
+    <li><b>Gradient messages:</b> Settings › Minecraft › Quality of life › Gradient messages. Your own format, like birdflop's, starting as <code>#RRGGBB</code>, with saved colours.</li>
+    <li><b>Plugins:</b> Settings › Customization › Plugins › Upload a plugin file. Plugins are JSON files: buttons, chat tabs, alerts, HUD lines and more, with no code.</li>
+    <li><b>Accessibility:</b> text size, outline, bold, dyslexia-friendly font, colour-blind filters and TalkBack labels.</li>
+  </ul>
+  <h2>4. Staying connected</h2>
+  <ul>
+    <li>The app keeps playing while you switch apps; a notification shows it.</li>
+    <li>If your phone still cuts it, Settings › Minecraft › Connection › <b>Stay connected in the background</b> opens the right phone setting.</li>
+    <li><b>Reconnect</b> (same page) rejoins after a drop, with your own tries and wait time.</li>
+  </ul>
+  <h2>5. iPhone</h2>
+  <p>There's no App Store version. The repo has an <b>iOS Bridge API</b> folder and a <b>Build IPA (iPhone)</b> GitHub workflow that builds an unsigned <code>.ipa</code>, which you sideload with AltStore or Sideloadly. Joining servers isn't available on iPhone yet; the rest of the app works.</p>
+  <h2>6. Something wrong?</h2>
+  <ul>
+    <li>Settings › About: tap the About box 7 times for <b>Diagnostics</b>. It has connection, network, a speed test, notifications with test buttons, and storage.</li>
+    <li>Settings › Logs › <b>Feedback</b> sends a bug report or idea to the developer.</li>
+    <li>Error codes in disconnect messages are listed in the app with what to do about each.</li>
+  </ul>
+  <h2>Building it yourself</h2>
+  <ol>
+    <li>Fork or clone the source code.</li>
+    <li>On GitHub: <b>Actions › Build APK › Run workflow</b>.</li>
+    <li>The APK is attached to the run.</li>
+  </ol>
+  <p>GUIDE.md in the repo explains the optional signing and webhook secrets. Secrets live in GitHub's settings, never in the code.</p>
+</div>
+
+</main>
+<footer><div class="wrap">
+  <div>© <span id="year"></span> Skyblock Client · GPL-3.0 · Not affiliated with skyblock.net, Mojang or Microsoft.</div>
+  <div><a href="guide.html">Setup guide</a> · <a href="privacy.html">Privacy</a> · <a href="#" data-source>Source code</a></div>
+</div></footer>
+<script src="script.js"></script>
+</body>
+</html>
