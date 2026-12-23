@@ -3,7 +3,7 @@ const CONFIG = {
   // "owner/repo" on GitHub. The download buttons open its latest release (where the Build APK workflow's file goes).
   repo: "Derm-ic/Skyblock-Client-Website/tree/main/assets/downloads",
   // the file name of the APK in your release (the newest release's file with this name is linked directly)
-  apkName: "SkyblockClient.apk",
+  apkName: "", // SkyblockClient.apk
 };
 
 (function () {
