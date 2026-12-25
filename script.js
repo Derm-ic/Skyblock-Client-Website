@@ -1,45 +1,154 @@
-// script.js: the site's small bits of behaviour. Edit CONFIG to point the download buttons at your releases.
+// script.js: the site's small bits of behaviour. Edit CONFIG to point the downloads at your files.
 const CONFIG = {
-  // "owner/repo" on GitHub. The download buttons open its latest release (where the Build APK workflow's file goes).
-  repo: "Derm-ic/Skyblock-Client-Website/tree/main/assets/downloads",
-  // the file name of the APK in your release (the newest release's file with this name is linked directly)
-  apkName: "", // SkyblockClient.apk
+  // The website's own "owner/repo" on GitHub, and the folder in it where you put the app files.
+  // Every .apk or .ipa in that folder is listed by itself. versions.json in it can add a date and what's new (see SETUP.md).
+  site: "Derm-ic/Skyblock-Client-Website",
+  folder: "assets/downloads/",
+  // The app's "owner/repo". If it is public, the files in its releases are listed too.
+  // When a version is in both places, the website's own file is the one that is downloaded.
+  repo: "Derm-ic/skyblock-client",
 };
 
 (function () {
-  // light / dark: follows the device, the button switches it, and the choice is remembered
   const root = document.documentElement;
-  const saved = localStorage.getItem("theme");
-  if (saved) root.dataset.theme = saved;
-  else if (matchMedia("(prefers-color-scheme: light)").matches) root.dataset.theme = "light";
-  const tbtn = document.getElementById("theme");
-  const setIcon = () => { if (tbtn) tbtn.textContent = root.dataset.theme === "light" ? "☾" : "☀"; };
-  setIcon();
-  tbtn && tbtn.addEventListener("click", () => {
+  const $ = id => document.getElementById(id);
+
+  // ---- day / night ----
+  // The page already has data-theme when it opens (the one line in every page's <head> sets it, so there is no flash).
+  // The button switches it, the choice is remembered, and the phone's address-bar colour follows.
+  const themeButton = $("theme");
+  const bar = document.querySelector('meta[name="theme-color"]');
+  const showTheme = () => {
+    const light = root.dataset.theme === "light", label = "Switch to " + (light ? "dark" : "light") + " mode";
+    themeButton.setAttribute("aria-label", label); themeButton.title = label;
+    bar.content = light ? "#ffffff" : "#10172f";
+  };
+  showTheme();
+  themeButton.addEventListener("click", () => {
     root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
-    localStorage.setItem("theme", root.dataset.theme); setIcon();
+    try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+    showTheme();
   });
-  // phone menu
-  const mbtn = document.getElementById("menu"), links = document.querySelector(".links");
-  mbtn && mbtn.addEventListener("click", () => links.classList.toggle("open"));
-  // download links
-  const latest = "https://github.com/" + CONFIG.repo + "/releases/latest";
-  document.querySelectorAll("[data-download]").forEach(a => {
-    a.href = CONFIG.repo.includes("YOUR-") ? "#download" : latest + "/download/" + CONFIG.apkName;
-  });
-  document.querySelectorAll("[data-releases]").forEach(a => {
-    a.href = CONFIG.repo.includes("YOUR-") ? "#download" : latest;
-  });
-  document.querySelectorAll("[data-source]").forEach(a => {
-    a.href = CONFIG.repo.includes("YOUR-") ? "#" : "https://github.com/" + CONFIG.repo;
-  });
-  // the newest version number on the page, from GitHub (no key needed; skipped if GitHub can't be reached)
-  const v = document.getElementById("version");
-  if (v && !CONFIG.repo.includes("YOUR-")) fetch("https://api.github.com/repos/" + CONFIG.repo + "/releases/latest")
-    .then(r => r.ok ? r.json() : null).then(j => { if (j && j.tag_name) v.textContent = "Latest: " + j.tag_name; }).catch(() => {});
-  // gentle fade-in of sections
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
-  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
-  // the current year in the footer
-  const y = document.getElementById("year"); if (y) y.textContent = new Date().getFullYear();
+
+  // ---- phone menu ----
+  const menu = $("menu"), links = document.querySelector(".links");
+  const openMenu = open => { links.classList.toggle("open", open); menu.setAttribute("aria-expanded", String(open)); };
+  menu.addEventListener("click", () => openMenu(!links.classList.contains("open")));
+  links.addEventListener("click", () => openMenu(false));
+
+  // ---- links to GitHub, and the year in the footer ----
+  const repoUrl = "https://github.com/" + CONFIG.repo;
+  document.querySelectorAll("[data-source]").forEach(a => { a.href = repoUrl; });
+  $("year").textContent = new Date().getFullYear();
+
+  // ---- the versions ----
+  // One version: { tag: "v0.2.1-beta", date: "2026-12-01", notes: "…", files: [{ name, url, size }] }
+  const isFile = name => /\.(apk|ipa)$/i.test(name);
+  const isApk = f => /\.apk$/i.test(f.name);
+  const TAG = /v\d+(?:\.\d+)*(?:-[a-z]+)*/i;
+  const numbers = tag => (tag.match(/\d+/g) || []).map(Number);
+  const isTest = v => /alpha|beta/i.test(v.tag);
+  const newestFirst = (a, b) => {
+    const x = numbers(a.tag), y = numbers(b.tag);
+    for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (y[i] || 0) - (x[i] || 0);
+    return isTest(a) - isTest(b) || (b.date || "").localeCompare(a.date || "");
+  };
+
+  // asks GitHub, and keeps the answer for 10 minutes (it allows 60 questions an hour). Something private or missing (404) is just empty.
+  const ask = path => {
+    const key = "github:" + path;
+    try { const kept = JSON.parse(sessionStorage.getItem(key)); if (kept && Date.now() - kept.at < 600000) return Promise.resolve(kept.list); } catch (e) {}
+    return fetch("https://api.github.com/repos/" + path).then(r => {
+      if (r.status === 404) return [];
+      if (!r.ok) throw new Error("GitHub answered " + r.status);
+      return r.json();
+    }).then(list => { try { sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), list })); } catch (e) {} return list; });
+  };
+
+  // the site's own files: everything in the folder, with the details from its versions.json: { file, date, size, notes }
+  const own = async miss => {
+    const [inFolder, listed] = await Promise.all([
+      ask(CONFIG.site + "/contents/" + CONFIG.folder.replace(/\/$/, "")).catch(() => { miss(); return []; }),
+      fetch(CONFIG.folder + "versions.json", { cache: "no-cache" }).then(r => (r.ok ? r.json() : [])).catch(() => []),
+    ]);
+    const files = new Map(inFolder.map(f => [f.name, { file: f.name, size: f.size }]));
+    for (const x of listed) { const d = typeof x === "string" ? { file: x } : x; if (d && d.file) files.set(d.file, { ...files.get(d.file), ...d }); }
+    return [...files.values()].filter(d => isFile(d.file) && TAG.test(d.file)).map(d => ({
+      tag: d.file.match(TAG)[0], date: d.date || "", notes: d.notes || "",
+      files: [{ name: d.file, url: CONFIG.folder + encodeURIComponent(d.file), size: d.size || 0 }],
+    }));
+  };
+
+  // what the workflow writes into every release by itself is left out; what you write there is shown
+  const ownWords = text => (text || "").split(/\r?\n/).filter(l => !/^\s*(⚠️|Download \*\*|Built from commit)/.test(l)).join("\n").replace(/\*\*|^#+ /gm, "").trim();
+
+  // the files in the app's releases
+  const releases = miss => ask(CONFIG.repo + "/releases?per_page=100").then(all => all.filter(r => !r.draft).map(r => ({
+    tag: r.tag_name, date: (r.published_at || "").slice(0, 10), notes: ownWords(r.body),
+    files: r.assets.filter(a => isFile(a.name)).map(a => ({ name: a.name, url: a.browser_download_url, size: a.size })),
+  })).filter(v => v.files.length)).catch(() => { miss(); return []; });
+
+  // both together: the same version in both places becomes one, with the site's own file instead of GitHub's
+  const merge = (mine, theirs) => {
+    const all = new Map();
+    for (const v of [...theirs, ...mine]) {
+      const old = all.get(v.tag);
+      if (!old) { all.set(v.tag, { ...v, files: [...v.files] }); continue; }
+      for (const f of v.files) {
+        const same = old.files.find(o => isApk(o) === isApk(f));
+        if (same) old.files[old.files.indexOf(same)] = { ...f, size: f.size || (f.name === same.name ? same.size : 0) }; else old.files.push(f);
+      }
+      old.date = v.date || old.date; old.notes = v.notes || old.notes;
+    }
+    return [...all.values()].sort(newestFirst);
+  };
+
+  const size = f => (f.size ? Math.max(1, Math.round(f.size / 1048576)) + " MB" : "");
+  const date = v => (v.date ? new Date(v.date + "T00:00:00").toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }) : "");
+  const make = (name, cls, text) => { const e = document.createElement(name); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+
+  // a link that downloads the file straight away, without opening another page
+  const aim = (a, f) => { a.href = f.url; a.setAttribute("download", f.name); };
+
+  // the Download buttons: the newest full version for Android, or the newest test version if there is no full one yet.
+  // Until that is known (or if nothing is found) they open the list of versions.
+  const setButtons = list => {
+    const android = list.filter(v => v.files.some(isApk));
+    const v = android.find(x => !isTest(x)) || android[0];
+    if (!v) return;
+    const f = v.files.find(isApk);
+    document.querySelectorAll("[data-download]").forEach(a => aim(a, f));
+    const about = $("version"), note = $("note");
+    if (about) about.textContent = [v.tag, size(f), "Android 8.0 or newer"].filter(Boolean).join(", ");
+    if (note) document.querySelector(".hero [data-download]").addEventListener("click", () => { note.textContent = "The download has started. When it's done, open the file to install it."; });
+  };
+
+  // versions.html: one row for each version
+  const showList = (list, failed) => {
+    const ul = $("versions"), status = $("status");
+    if (!ul) return;
+    ul.replaceChildren(...list.map(v => {
+      const li = make("li"), files = make("div", "files");
+      li.append(make("h2", "", v.tag), make("p", "meta", [/alpha/i.test(v.tag) ? "Alpha test version" : /beta/i.test(v.tag) ? "Beta test version" : "", date(v)].filter(Boolean).join(", ")));
+      for (const f of v.files) {
+        const a = make("a", "btn small", isApk(f) ? "Download" : "iPhone file (.ipa)");
+        a.append(make("small", "", size(f))); a.setAttribute("aria-label", (isApk(f) ? "Download " : "Download the iPhone file of ") + v.tag);
+        aim(a, f); files.append(a);
+      }
+      li.append(files);
+      if (v.notes) li.append(make("p", "notes", v.notes));
+      return li;
+    }));
+    status.textContent = failed ? (list.length ? "Some versions may be missing: GitHub couldn't be reached." : "The list couldn't be loaded. Check your connection and open this page again.")
+      : list.length ? "" : "There is nothing to download yet.";
+  };
+
+  if (document.querySelector("[data-download]") || $("versions")) {
+    let failed = false;
+    const miss = () => { failed = true; };
+    Promise.all([own(miss), releases(miss)]).then(([mine, theirs]) => {
+      const list = merge(mine, theirs);
+      setButtons(list); showList(list, failed);
+    });
+  }
 })();
