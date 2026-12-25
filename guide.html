@@ -17,7 +17,7 @@
 <header class="nav"><div class="wrap">
   <a class="brand" href="index.html"><img src="assets/logo.svg" alt="">Skyblock Client</a>
   <button class="icon-btn menu-btn" id="menu" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.4"/></svg></button>
-  <nav class="links"><a href="index.html">Home</a><a href="guide.html" class="on">Setup guide</a><a href="versions.html">Versions</a><a href="index.html#faq">Questions</a><a href="privacy.html">Privacy</a><a href="#" data-source>Source code</a></nav>
+  <nav class="links"><a href="index.html">Home</a><a href="guide.html" class="on">Setup guide</a><a href="versions.html">Versions</a><a href="index.html#faq">Questions</a><a href="privacy.html">Privacy</a></nav>
   <button class="icon-btn mode" id="theme" type="button" aria-label="Switch to light mode" title="Switch to light mode"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="moon-mask"><rect width="24" height="24" fill="#fff"/><circle class="bite" cx="24" cy="10" r="6" fill="#000"/></mask><circle class="sun" cx="12" cy="12" r="6" mask="url(#moon-mask)"/><g class="rays"><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></g></svg></button>
 </div></header>
 <main>
@@ -48,20 +48,13 @@
     <li><b>Reconnect</b> (same page) rejoins after a drop, with your own tries and wait time.</li>
   </ul>
   <h2 id="iphone">iPhone</h2>
-  <p>There's no App Store version. The repo has an <b>iOS Bridge API</b> folder and a <b>Build IPA (iPhone)</b> GitHub workflow that builds an unsigned <code>.ipa</code>, which you sideload with AltStore or Sideloadly. Joining servers isn't available on iPhone yet; the rest of the app works.</p>
+  <p>There's no App Store version. When there is an iPhone file (<code>.ipa</code>), it's on the <a href="versions.html">Versions</a> page next to the Android one. You sideload it with AltStore or Sideloadly. Joining servers isn't available on iPhone yet; the rest of the app works.</p>
   <h2>If something is wrong</h2>
   <ul>
     <li>Settings › About: tap the About box 7 times for <b>Diagnostics</b>. It has connection, network, a speed test, notifications with test buttons, and storage.</li>
     <li>Settings › Logs › <b>Feedback</b> sends a bug report or idea to the developer.</li>
     <li>Error codes in disconnect messages are listed in the app with what to do about each.</li>
   </ul>
-  <h2>Building it yourself</h2>
-  <ol>
-    <li>Fork or clone the source code.</li>
-    <li>On GitHub: <b>Actions › Build APK › Run workflow</b>.</li>
-    <li>When it's done, the APK is in the repository's <b>Releases</b>.</li>
-  </ol>
-  <p>GUIDE.md in the repo explains the optional signing and webhook secrets. Secrets live in GitHub's settings, never in the code.</p>
 </div>
 </main>
 <footer><div class="wrap">

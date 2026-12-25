@@ -20,7 +20,7 @@ To see how it works and how to change things, read **EDITING.md**.
 | `script.js` | The light / dark button, the phone menu, and the downloads (`CONFIG` at the top) |
 | `assets/logo.svg` | The logo and the browser-tab icon |
 | `assets/downloads/` | The app files people download (step 1), and `versions.json` with their dates and what's new |
-| `assets/screenshots/` | Pictures of the app, each one for day and for night |
+| `assets/screenshots/` | Pictures of the app, most of them for day and for night |
 | `assets/tabs/` | The app's own tab icons |
 | `assets/fonts/` | The two fonts (Monocraft and Open Sans, the app's own) and their licences |
 | `assets/preview.png` | The picture shown when someone shares the link |
@@ -99,5 +99,5 @@ The home page already has a row of screenshots. To change one, replace its two f
 
 ## Notes
 - **Not affiliated with skyblock.net, Mojang or Microsoft.** Keep this line in the footer. Don't use Mojang's or the server's logos.
-- **The app is GPL-3.0.** Link to the source code; the "Source code" links come from `CONFIG.repo`.
+- **The app is GPL-3.0.** The site has no link to the source code. Whoever has the app may ask you for it, so be ready to give it to them.
 - **The site has no cookies, no analytics and no trackers.** The light / dark choice is kept in the browser's own storage, and the list of versions is remembered for 10 minutes so moving between pages doesn't ask GitHub again.

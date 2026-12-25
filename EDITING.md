@@ -52,7 +52,7 @@ A static website: plain HTML and CSS with one small script. No build step, no fr
 
 ### The rest of the script
 - **Phone menu:** the ☰ button opens and closes the links on small screens.
-- **Links to GitHub:** every `data-source` link goes to the repo.
+- **Screenshots:** the two arrows (`data-slide`) slide the row in `#phones`, and grey out at its ends.
 - **Footer year:** fills `<span id="year">`.
 
 ### What the site never does
@@ -93,7 +93,7 @@ What the words in the files mean:
 | `index.html › <head>` | the title, description, link preview (`og:`) tags, the icon, and the one line that sets light or dark before the page shows |
 | `index.html › header.nav` | the top bar: logo, links, the ☰ button and the day / night button |
 | `index.html › .hero` | the title, the Download button (`data-download`) with the version in it (`id="version"`), the line under it (`id="note"`) and the islands (`<svg class="scene">`) |
-| `index.html › #screenshots` | the phone screenshots: one `<figure>` each, with a day (`d`) and a night (`n`) picture |
+| `index.html › #screenshots` | the row of phone screenshots: one `<figure>` each, with a day (`d`) and a night (`n`) picture, a title and a line about it |
 | `index.html › #features` | what the app does in the game: one `<div>` with a heading and a sentence each |
 | `index.html › .tabs` | the Forums, Wiki and Islands tabs, with the app's icons |
 | `index.html › .shot` | the Sky Hop pictures: `d` shows by day, `n` at night |
@@ -109,7 +109,7 @@ What the words in the files mean:
 | `style.css › .hero, .scene` | the first screen and its islands |
 | `style.css › .btn` | the buttons |
 | `style.css › section, .list, .tabs, .shot, details` | the page sections, the features, the tabs, the pictures and the questions |
-| `style.css › .phones` | the row of phone screenshots (it slides sideways on a phone) |
+| `style.css › .phones` | the row of phone screenshots (it slides sideways) |
 | `style.css › .versions` | the list of versions |
 | `style.css › .doc` | the text pages |
 | `style.css › footer` | the footer |
@@ -170,10 +170,10 @@ They are in `<nav class="links">` in the top bar, **and the same list is in ever
 Replace `assets/logo.svg` (keep the name), or point the `<img>` and the `<link rel="icon">` at a new file. Don't use Mojang's or the server's logos.
 
 ### Change which GitHub repositories the site uses
-`script.js › CONFIG`: `site` is this website's repo (where the app files are), `repo` is the app's (its releases, and the Source code links).
+`script.js › CONFIG`: `site` is this website's repo (where the app files are), `repo` is the app's (its releases).
 
 ### Add screenshots
-To change one of the phone screenshots, replace its two files (`chat-day.webp` and `chat-night.webp`, 600 × 1230). To add a phone, copy a `<figure>` in `#screenshots`. To add another section:
+To change one of the phone screenshots, replace its two files (`chat-day.webp` and `chat-night.webp`, 600 × 1230). The two map pictures (`map.webp`, `map-3d.webp`) have one file, because the map is dark in both. To add a phone, copy a `<figure>` in `#screenshots`; the row gets longer by itself. To add another section:
 1. Put the pictures in `assets/screenshots/`.
 2. In `index.html`, add a section like this one:
 ```html
@@ -211,7 +211,7 @@ Keep the folders as they are: the pages find `style.css`, `script.js` and `asset
 
 1. **Change one thing, then look.** Open `index.html` in a browser after each change, in both light and dark (press the button).
 2. **Keep tags balanced.** Every `<div>` needs its `</div>`, every `"` its partner. A missing one can move half the page.
-3. **Don't rename these:** the ids `theme`, `menu`, `version`, `note`, `versions`, `status`, `year` and `moon-mask`, and the `data-download` and `data-source` attributes. `script.js` looks for them by name.
+3. **Don't rename these:** the ids `theme`, `menu`, `version`, `note`, `versions`, `status`, `phones`, `year` and `moon-mask`, and the `data-download` and `data-slide` attributes. `script.js` looks for them by name.
 4. **Keep the one-line `<script>` in every page's `<head>`.** Without it the page flashes the wrong colours when it opens.
 5. **Use the colour variables, not fixed colours** (`var(--text)`, not `#fff`), so both themes stay right. The islands are the one place with fixed colours, on purpose.
 6. **No gradients.** The site is flat on purpose; use a solid colour.

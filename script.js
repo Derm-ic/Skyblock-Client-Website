@@ -36,9 +36,23 @@ const CONFIG = {
   menu.addEventListener("click", () => openMenu(!links.classList.contains("open")));
   links.addEventListener("click", () => openMenu(false));
 
-  // ---- links to GitHub, and the year in the footer ----
-  const repoUrl = "https://github.com/" + CONFIG.repo;
-  document.querySelectorAll("[data-source]").forEach(a => { a.href = repoUrl; });
+  // ---- the row of screenshots: the two arrows slide it by about a screenful ----
+  const phones = $("phones");
+  if (phones) {
+    const arrows = document.querySelectorAll("[data-slide]");
+    const showArrows = () => {
+      const end = phones.scrollWidth - phones.clientWidth;
+      arrows[0].disabled = phones.scrollLeft < 4;
+      arrows[1].disabled = phones.scrollLeft > end - 4;
+    };
+    arrows.forEach(b => b.addEventListener("click", () => phones.scrollBy({ left: b.dataset.slide * phones.clientWidth * 0.8 })));
+    phones.addEventListener("scroll", showArrows, { passive: true });
+    addEventListener("resize", showArrows);
+    arrows[0].parentElement.hidden = false;
+    showArrows();
+  }
+
+  // ---- the year in the footer ----
   $("year").textContent = new Date().getFullYear();
 
   // ---- the versions ----
