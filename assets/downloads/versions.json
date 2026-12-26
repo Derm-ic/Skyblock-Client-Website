@@ -1,5 +1,17 @@
 [
   {
+    "file": "SkyblockClient-v0.2.2.73-beta.apk",
+    "date": "2026-12-26",
+    "size": 15003977,
+    "tags": ["Beta"],
+    "notes": "The app now runs on its own Minecraft library, AtomicProtocolLib, and joins every version up to 26.4.1.",
+    "changes": [
+      "Join as any Java Edition version from 1.8 to 26.4.1. New: 26.2, 26.3, 26.4 and 26.4.1.",
+      "The app uses its own library to talk to servers, so new Minecraft versions can be added sooner. The download is 4 MB smaller.",
+      "Interact opens a chest even when an item lies on the ground next to it."
+    ]
+  },
+  {
     "file": "SkyblockClient-v0.2.2.72-beta.apk",
     "date": "2026-12-26",
     "size": 19070494,

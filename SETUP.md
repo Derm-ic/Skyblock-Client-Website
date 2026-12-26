@@ -99,5 +99,5 @@ The home page already has a row of screenshots. To change one, replace its two f
 
 ## Notes
 - **Not affiliated with skyblock.net, Mojang or Microsoft.** Keep this line in the footer. Don't use Mojang's or the server's logos.
-- **The app is GPL-3.0.** The site has no link to the source code. Whoever has the app may ask you for it, so be ready to give it to them.
+- **Versions up to 0.2.2.72 contain GPL-3.0 parts** (ViaVersion / ViaBackwards). Whoever has one of those may ask you for its source code, so be ready to give it to them, or take those downloads off the site. Newer versions have none.
 - **The site has no cookies, no analytics and no trackers.** The light / dark choice is kept in the browser's own storage, and the list of versions is remembered for 10 minutes so moving between pages doesn't ask GitHub again.
