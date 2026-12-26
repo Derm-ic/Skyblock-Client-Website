@@ -56,12 +56,20 @@ const CONFIG = {
   $("year").textContent = new Date().getFullYear();
 
   // ---- the versions ----
-  // One version: { tag: "v0.2.1-beta", date: "2026-12-01", notes: "…", files: [{ name, url, size }] }
+  // One version: { tag: "v0.2.1-beta", date: "2026-12-01", notes: "…", type: "beta", hotfix: false, files: [{ name, url, size }] }
+  // The kinds of version, and how many of the four bars each one fills. A version has one kind; Hotfix is an extra on top of it.
+  const KINDS = { full: ["Full Release", 4], beta: ["Beta", 3], alpha: ["Alpha", 2], dev: ["Dev", 1] };
+  // "tags" in versions.json, e.g. ["Beta", "Hotfix"]. Without a kind there, the file's name says it (…-beta.apk), and no ending means Full Release.
+  const kindOf = (name, tags) => {
+    const words = (Array.isArray(tags) ? tags : [tags || ""]).map(t => String(t).toLowerCase().replace(/ ?release$/, "").trim());
+    const named = (name.match(/-(alpha|beta|dev)\b/i) || [])[1];
+    return { type: words.find(w => KINDS[w]) || (named ? named.toLowerCase() : "full"), hotfix: words.includes("hotfix") || /-hotfix\b/i.test(name) };
+  };
   const isFile = name => /\.(apk|ipa)$/i.test(name);
   const isApk = f => /\.apk$/i.test(f.name);
   const TAG = /v\d+(?:\.\d+)*(?:-[a-z]+)*/i;
   const numbers = tag => (tag.match(/\d+/g) || []).map(Number);
-  const isTest = v => /alpha|beta/i.test(v.tag);
+  const isTest = v => v.type !== "full";
   const newestFirst = (a, b) => {
     const x = numbers(a.tag), y = numbers(b.tag);
     for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (y[i] || 0) - (x[i] || 0);
@@ -79,7 +87,7 @@ const CONFIG = {
     }).then(list => { try { sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), list })); } catch (e) {} return list; });
   };
 
-  // the site's own files: everything in the folder, with the details from its versions.json: { file, date, size, notes }
+  // the site's own files: everything in the folder, with the details from its versions.json: { file, date, size, notes, tags }
   const own = async miss => {
     const [inFolder, listed] = await Promise.all([
       ask(CONFIG.site + "/contents/" + CONFIG.folder.replace(/\/$/, "")).catch(() => { miss(); return []; }),
@@ -88,7 +96,7 @@ const CONFIG = {
     const files = new Map(inFolder.map(f => [f.name, { file: f.name, size: f.size }]));
     for (const x of listed) { const d = typeof x === "string" ? { file: x } : x; if (d && d.file) files.set(d.file, { ...files.get(d.file), ...d }); }
     return [...files.values()].filter(d => isFile(d.file) && TAG.test(d.file)).map(d => ({
-      tag: d.file.match(TAG)[0], date: d.date || "", notes: d.notes || "",
+      tag: d.file.match(TAG)[0], date: d.date || "", notes: d.notes || "", ...kindOf(d.file.match(TAG)[0], d.tags),
       files: [{ name: d.file, url: CONFIG.folder + encodeURIComponent(d.file), size: d.size || 0 }],
     }));
   };
@@ -98,7 +106,7 @@ const CONFIG = {
 
   // the files in the app's releases
   const releases = miss => ask(CONFIG.repo + "/releases?per_page=100").then(all => all.filter(r => !r.draft).map(r => ({
-    tag: r.tag_name, date: (r.published_at || "").slice(0, 10), notes: ownWords(r.body),
+    tag: r.tag_name, date: (r.published_at || "").slice(0, 10), notes: ownWords(r.body), ...kindOf(r.tag_name),
     files: r.assets.filter(a => isFile(a.name)).map(a => ({ name: a.name, url: a.browser_download_url, size: a.size })),
   })).filter(v => v.files.length)).catch(() => { miss(); return []; });
 
@@ -112,7 +120,7 @@ const CONFIG = {
         const same = old.files.find(o => isApk(o) === isApk(f));
         if (same) old.files[old.files.indexOf(same)] = { ...f, size: f.size || (f.name === same.name ? same.size : 0) }; else old.files.push(f);
       }
-      old.date = v.date || old.date; old.notes = v.notes || old.notes;
+      old.date = v.date || old.date; old.notes = v.notes || old.notes; old.type = v.type; old.hotfix = v.hotfix || old.hotfix;
     }
     return [...all.values()].sort(newestFirst);
   };
@@ -128,7 +136,7 @@ const CONFIG = {
   // Until that is known (or if nothing is found) they open the list of versions.
   const setButtons = list => {
     const android = list.filter(v => v.files.some(isApk));
-    const v = android.find(x => !isTest(x)) || android[0];
+    const v = android.find(x => !isTest(x)) || android.find(x => x.type !== "dev") || android[0];
     if (!v) return;
     const f = v.files.find(isApk);
     document.querySelectorAll("[data-download]").forEach(a => aim(a, f));
@@ -137,13 +145,55 @@ const CONFIG = {
     if (note) document.querySelector(".hero [data-download]").addEventListener("click", () => { note.textContent = "The download has started. When it's done, open the file to install it."; });
   };
 
-  // versions.html: one row for each version
-  const showList = (list, failed) => {
+  // a tag that looks like the ping in the app: a tinted pill, with signal bars for the kinds
+  const tagOf = kind => {
+    if (kind === "hotfix") return make("span", "tag hotfix", "Hotfix");
+    const t = make("span", "tag " + kind), bars = make("span", "bars");
+    bars.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 4; i++) bars.append(make("i", i < KINDS[kind][1] ? "on" : ""));
+    t.append(bars, KINDS[kind][0]);
+    return t;
+  };
+
+  // versions.html: the row of kinds to shift between, and Hotfix, which works together with any of them.
+  // What you chose is in the address (versions.html#beta+hotfix), so a link can open the page that way.
+  const showKinds = (list, failed) => {
+    const box = $("kinds");
+    if (!box) return showList(list, failed);
+    let [kind, extra] = location.hash.slice(1).split("+");
+    if (kind === "hotfix") { kind = "all"; extra = "hotfix"; }
+    let now = KINDS[kind] ? kind : "all", only = extra === "hotfix";
+    const group = make("div", "seg"), hot = make("button", "hot"), buttons = new Map();
+    group.setAttribute("role", "group"); group.setAttribute("aria-label", "Kind of version");
+    const fits = (v, k) => (k === "all" || v.type === k) && (!only || v.hotfix);
+    const show = () => {
+      for (const [k, b] of buttons) { b.setAttribute("aria-pressed", String(k === now)); b.lastChild.textContent = list.filter(v => fits(v, k)).length; }
+      hot.setAttribute("aria-pressed", String(only)); hot.lastChild.textContent = list.filter(v => v.hotfix && (now === "all" || v.type === now)).length;
+      showList(list.filter(v => fits(v, now)), failed, now === "all" && !only ? "" : "There is no " + [only ? "hotfix" : "", now === "all" ? "" : KINDS[now][0]].filter(Boolean).join(" ") + " version yet.");
+    };
+    const choose = () => { history.replaceState(null, "", now === "all" && !only ? location.pathname + location.search : "#" + now + (only ? "+hotfix" : "")); show(); };
+    for (const k of ["all", ...Object.keys(KINDS)]) {
+      const b = make("button", k); b.type = "button";
+      b.append(k === "all" ? "All" : KINDS[k][0], make("small"));
+      b.addEventListener("click", () => { now = k; choose(); });
+      buttons.set(k, b); group.append(b);
+    }
+    hot.type = "button"; hot.append("Hotfix", make("small")); hot.title = "Show only hotfixes";
+    hot.addEventListener("click", () => { only = !only; choose(); });
+    box.replaceChildren(group, hot); box.hidden = false;
+    show();
+  };
+
+  // one row for each version
+  const showList = (list, failed, none) => {
     const ul = $("versions"), status = $("status");
     if (!ul) return;
     ul.replaceChildren(...list.map(v => {
       const li = make("li"), files = make("div", "files");
-      li.append(make("h2", "", v.tag), make("p", "meta", [/alpha/i.test(v.tag) ? "Alpha test version" : /beta/i.test(v.tag) ? "Beta test version" : "", date(v)].filter(Boolean).join(", ")));
+      const head = make("div", "head");
+      head.append(make("h2", "", v.tag.replace(/-(alpha|beta|dev|hotfix)\b/gi, "")), tagOf(v.type));
+      if (v.hotfix) head.append(tagOf("hotfix"));
+      li.append(head, make("p", "meta", date(v)));
       for (const f of v.files) {
         const a = make("a", "btn small", isApk(f) ? "Download" : "iPhone file (.ipa)");
         a.append(make("small", "", size(f))); a.setAttribute("aria-label", (isApk(f) ? "Download " : "Download the iPhone file of ") + v.tag);
@@ -154,7 +204,7 @@ const CONFIG = {
       return li;
     }));
     status.textContent = failed ? (list.length ? "Some versions may be missing: GitHub couldn't be reached." : "The list couldn't be loaded. Check your connection and open this page again.")
-      : list.length ? "" : "There is nothing to download yet.";
+      : list.length ? "" : none || "There is nothing to download yet.";
   };
 
   if (document.querySelector("[data-download]") || $("versions")) {
@@ -162,7 +212,7 @@ const CONFIG = {
     const miss = () => { failed = true; };
     Promise.all([own(miss), releases(miss)]).then(([mine, theirs]) => {
       const list = merge(mine, theirs);
-      setButtons(list); showList(list, failed);
+      setButtons(list); showKinds(list, failed);
     });
   }
 })();

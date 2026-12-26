@@ -1,5 +1,12 @@
 [
   {
+    "file": "SkyblockClient-v0.2.2.72-beta.apk",
+    "date": "2026-12-26",
+    "size": 19070494,
+    "tags": ["Beta"],
+    "notes": "The texts you see while waiting for a forum page or Tab completions now glimmer."
+  },
+  {
     "file": "SkyblockClient-v0.2.2.71-beta.apk",
     "date": "2026-12-26",
     "size": 18975657,
@@ -9,7 +16,8 @@
     "file": "SkyblockClient-v0.2.2.70-beta.apk",
     "date": "2026-12-26",
     "size": 18929931,
-    "notes": "Bedrock mode uses its own address and shows your gamertag."
+    "notes": "Bedrock mode uses its own address and shows your gamertag.",
+    "tags": ["Beta", "Hotfix"]
   },
   {
     "file": "SkyblockClient-v0.2.2.69-beta.apk",

@@ -152,6 +152,17 @@ In `index.html › #features` (or **Make it yours**), copy one `<div><h3>…</h3
 ### Add a version
 Upload the APK to `assets/downloads/`. **SETUP.md**, step 1, shows how.
 
+### Give a version its tags
+Add `"tags"` to it in `assets/downloads/versions.json`:
+```json
+{ "file": "SkyblockClient-v0.2.3.apk", "date": "2027-01-05", "tags": ["Full Release", "Hotfix"], "notes": "…" }
+```
+- **One kind:** `"Full Release"`, `"Beta"`, `"Alpha"` or `"Dev"`. Leave it out and the file's name decides: `-beta`, `-alpha` or `-dev` at the end, and nothing means Full Release.
+- **`"Hotfix"` is an extra** next to any of them.
+- **The buttons on top of the list** switch between the kinds. **Hotfix** works together with them: Beta + Hotfix shows only beta hotfixes. A link can open the page that way: `versions.html#beta` or `versions.html#beta+hotfix`.
+- **The Download button** gets the newest Full Release. Without one: the newest that isn't Dev.
+- **Their colours** are `--full`, `--beta`, `--alpha`, `--dev` and `--hotfix` in `style.css` (dark and light). **Names and bars:** `script.js › KINDS`.
+
 ### Change what a version's row says
 It is `"notes"` in `assets/downloads/versions.json`. For a version from the app's releases, it is the text of that release on GitHub.
 

@@ -112,9 +112,34 @@ details:first-of-type{margin-top:26px}
 summary{cursor:pointer;font-weight:700;padding:14px 0}
 details p{color:var(--muted);margin:0 0 18px}
 
+/* tags on versions, like the ping in the app: --c is the tag's colour. A kind has signal bars; Hotfix is an extra next to it. */
+:root{--full:#4fd06a;--beta:#6db3ff;--alpha:#ffb938;--dev:#c79bff;--hotfix:#ff8a80}
+:root[data-theme="light"]{--full:#1c7a33;--beta:#1a62b3;--alpha:#8f5a00;--dev:#7440bd;--hotfix:#b8322a}
+.full{--c:var(--full)}.beta{--c:var(--beta)}.alpha{--c:var(--alpha)}.dev{--c:var(--dev)}.hotfix,.hot{--c:var(--hotfix)}
+.tag{display:inline-flex;align-items:center;gap:7px;padding:3px 11px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);border-radius:99px;background:color-mix(in srgb,var(--c) 13%,transparent);color:var(--c);font-size:14px;line-height:1.45;font-weight:700;white-space:nowrap}
+.tag.hotfix{border-style:dashed}
+.tag.hotfix::before{content:"+";margin-right:-3px}
+.bars{display:inline-flex;align-items:flex-end;gap:2px;height:11px}
+.bars i{width:3px;height:4px;border-radius:1px;background:currentColor;opacity:.28}
+.bars i:nth-child(2){height:6px}.bars i:nth-child(3){height:8.5px}.bars i:nth-child(4){height:11px}
+.bars i.on{opacity:1}
+
+/* shifting between the kinds */
+.kinds{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:26px 0 0}
+.kinds[hidden]{display:none}
+.seg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--line);border-radius:24px;background:var(--band)}
+.kinds button{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 15px;border:1px solid transparent;border-radius:99px;background:none;color:var(--muted);font:700 15px/1 "Open Sans",system-ui,sans-serif;cursor:pointer}
+.kinds button:hover{color:var(--text)}
+.kinds .all{--c:var(--text)}
+.kinds button[aria-pressed="true"]{color:var(--c);border-color:color-mix(in srgb,var(--c) 40%,transparent);background:color-mix(in srgb,var(--c) 13%,transparent)}
+.kinds .hot{border:1px dashed var(--line)}
+.kinds .hot::before{content:"+";margin-right:-3px}
+.kinds small{font-size:13px;font-weight:400;opacity:.8}
+
 /* the list of versions (versions.html): one row each, made by script.js */
 .versions{list-style:none;margin:30px 0 0;padding:0}
 .versions li{display:grid;grid-template-columns:1fr auto;gap:4px 24px;align-items:center;padding:20px 0;border-top:1px solid var(--line)}
+.versions .head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .versions h2{font-size:22px}
 .versions .meta{color:var(--muted);margin:0;font-size:16px}
 .versions .notes{grid-column:1/-1;margin:6px 0 0;white-space:pre-line;color:var(--muted);max-width:44em;overflow-wrap:anywhere}
