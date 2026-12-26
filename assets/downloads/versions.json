@@ -4,43 +4,87 @@
     "date": "2026-12-26",
     "size": 19070494,
     "tags": ["Beta"],
-    "notes": "The texts you see while waiting for a forum page or Tab completions now glimmer."
+    "notes": "The texts you see while waiting for a forum page or Tab completions now glimmer.",
+    "changes": [
+      "\"Getting this page ready…\" on forum pages and \"Asking the server…\" for Tab completions glimmer while you wait. They stay plain with Reduce motion on."
+    ]
   },
   {
     "file": "SkyblockClient-v0.2.2.71-beta.apk",
     "date": "2026-12-26",
     "size": 18975657,
-    "notes": "Edit your userscripts, or add your own from a file or a link."
+    "notes": "Edit your userscripts, or add your own from a file or a link.",
+    "changes": [
+      "Every userscript has an Edit button, with coloured code and a search bar. Changes to a built-in one can be undone.",
+      "Write a userscript yourself, or add one from a file or a link.",
+      "Skyblock Extras is no longer built in. One button gets it from its author."
+    ]
   },
   {
     "file": "SkyblockClient-v0.2.2.70-beta.apk",
     "date": "2026-12-26",
     "size": 18929931,
     "notes": "Bedrock mode uses its own address and shows your gamertag.",
-    "tags": ["Beta", "Hotfix"]
+    "tags": ["Beta", "Hotfix"],
+    "changes": [
+      "Bedrock mode only connects to bedrock.skyblock.net, port 19132.",
+      "Your account shows your Xbox gamertag in Bedrock mode, like .Name."
+    ]
   },
   {
     "file": "SkyblockClient-v0.2.2.69-beta.apk",
     "date": "2026-12-26",
     "size": 18929931,
-    "notes": "Bedrock mode, your own resource packs, and a sharper 3D view with smooth lighting."
+    "notes": "Bedrock mode, your own resource packs, and a sharper 3D view with smooth lighting.",
+    "changes": [
+      "Bedrock mode: join as Minecraft: Bedrock Edition. It's in Settings › Minecraft › Game Version.",
+      "Add your own resource packs. They change blocks, items, hearts and food, in menus and in 3D.",
+      "The 3D view is sharper and faster, with smooth lighting and the game's own shapes for stairs, doors, chests, heads and more.",
+      "Signs show their text, and redstone looks like it does in the game.",
+      "Press Jump twice to fly, when the server lets you.",
+      "The player list shows the server's speed and your ping at the top.",
+      "The Disconnect button in the notification disconnects you, and five connection bugs are fixed.",
+      "Spoilers, top bars and the widget have a cleaner look, and Islands has a Share button."
+    ]
   },
   {
     "file": "SkyblockClient-v0.2.2.68-beta.apk",
     "date": "2026-12-26",
     "size": 17550079,
-    "notes": "Every game menu now works. Forum fixes, a better code editor and a new Wiki Dark."
+    "notes": "Every game menu now works. Forum fixes, a better code editor and a new Wiki Dark.",
+    "changes": [
+      "Every menu works: enchanting, stonecutter, loom, beacon, villager trades, lectern, crafter, furnaces and brewing stands.",
+      "Renaming in an anvil works, with the price in levels.",
+      "Forums: see who reacted, edit posts that wouldn't open before, and read every spoiler.",
+      "You're shown as signed in to the forums as soon as the app opens.",
+      "A new code editor for plugins, themes and wiki pages, with search.",
+      "Wiki previews look like the page itself, and Wiki Dark is rewritten."
+    ]
   },
   {
     "file": "SkyblockClient-v0.2.2.67-beta.apk",
     "date": "2026-12-25",
     "size": 17498899,
-    "notes": "Menus and the inventory are laid out like the game's."
+    "notes": "Menus and the inventory are laid out like the game's.",
+    "changes": [
+      "The inventory and menus are laid out like the game's.",
+      "A Recipes button in every menu that makes something. Pick a recipe and the items go in for you.",
+      "Moving items is steadier, and a smithing table from before 1.20 has its own look.",
+      "Editing a forum post shows its text again, and a post is no longer lost when the forum answers with an error.",
+      "Subforums come first, above the page numbers.",
+      "Economy, Classic and Skywars each keep their own map.",
+      "Plugins, notifications, app lock and Anti-AFK have bug fixes."
+    ]
   },
   {
     "file": "SkyblockClient-v0.2.2.6-beta.apk",
     "date": "2026-12-25",
-    "size": 17431766
+    "size": 17431766,
+    "changes": [
+      "Sky Hop has fixes to its look and its bugs.",
+      "The app can update itself in Settings › About › Updates.",
+      "The browser view no longer has an extra X button."
+    ]
   },
   {
     "file": "SkyblockClient-v0.2.2.5-beta.apk",

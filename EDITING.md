@@ -45,7 +45,7 @@ A static website: plain HTML and CSS with one small script. No build step, no fr
 ### The downloads
 1. **`script.js` collects the versions.** It asks GitHub which files are in this repo's `assets/downloads/` folder and adds what `versions.json` in that folder says about them (date, what's new). If the app's own repo is public, the files in its releases are added too. The same version in both becomes one, with the file from the folder.
 2. **The Download button** gets the newest full version's APK, or the newest beta or alpha if there is no full one. Pressing it downloads the file straight away, and a line under it says what to do next.
-3. **`versions.html`** gets one row per version: its name, whether it is a test version, the date, the size, what you wrote in the release, and its button. The lines the Build APK workflow writes into every release by itself are left out.
+3. **`versions.html`** gets one row per version: its name, whether it is a test version, the date, its button on the right with the size, and what's new as a drop-down. The lines the Build APK workflow writes into every release by itself are left out.
 4. **GitHub's answer is kept for 10 minutes** in the browser (`sessionStorage`, keys starting with `github:`), so moving between pages doesn't ask again (GitHub allows 60 questions an hour from one network).
 5. **If nothing can be found,** the button opens the Versions page, and that page says what went wrong.
 6. **This website's repo must be public.** The app's repo only needs to be if you want its releases listed.
@@ -163,8 +163,12 @@ Add `"tags"` to it in `assets/downloads/versions.json`:
 - **The Download button** gets the newest Full Release. Without one: the newest that isn't Dev.
 - **Their colours** are `--full`, `--beta`, `--alpha`, `--dev` and `--hotfix` in `style.css` (dark and light). **Names and bars:** `script.js › KINDS`.
 
-### Change what a version's row says
-It is `"notes"` in `assets/downloads/versions.json`. For a version from the app's releases, it is the text of that release on GitHub.
+### Change what's new in a version
+It's the **What's new** drop-down in the version's row. Both parts are in `assets/downloads/versions.json`:
+- **`"notes"`:** one line about the version.
+- **`"changes"`:** the list, one point per text: `"changes": ["First point.", "Second point."]`. Without it, the drop-down shows `"notes"`.
+
+For a version that's only in the app's releases, it is the text of that release on GitHub.
 
 ### Change the menu links
 They are in `<nav class="links">` in the top bar, **and the same list is in every page.** Change all five. The link for the page you're on has `class="on"`.

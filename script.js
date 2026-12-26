@@ -87,7 +87,7 @@ const CONFIG = {
     }).then(list => { try { sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), list })); } catch (e) {} return list; });
   };
 
-  // the site's own files: everything in the folder, with the details from its versions.json: { file, date, size, notes, tags }
+  // the site's own files: everything in the folder, with the details from its versions.json: { file, date, size, notes, changes, tags }
   const own = async miss => {
     const [inFolder, listed] = await Promise.all([
       ask(CONFIG.site + "/contents/" + CONFIG.folder.replace(/\/$/, "")).catch(() => { miss(); return []; }),
@@ -96,7 +96,7 @@ const CONFIG = {
     const files = new Map(inFolder.map(f => [f.name, { file: f.name, size: f.size }]));
     for (const x of listed) { const d = typeof x === "string" ? { file: x } : x; if (d && d.file) files.set(d.file, { ...files.get(d.file), ...d }); }
     return [...files.values()].filter(d => isFile(d.file) && TAG.test(d.file)).map(d => ({
-      tag: d.file.match(TAG)[0], date: d.date || "", notes: d.notes || "", ...kindOf(d.file.match(TAG)[0], d.tags),
+      tag: d.file.match(TAG)[0], date: d.date || "", notes: d.notes || "", changes: d.changes || [], ...kindOf(d.file.match(TAG)[0], d.tags),
       files: [{ name: d.file, url: CONFIG.folder + encodeURIComponent(d.file), size: d.size || 0 }],
     }));
   };
@@ -106,7 +106,7 @@ const CONFIG = {
 
   // the files in the app's releases
   const releases = miss => ask(CONFIG.repo + "/releases?per_page=100").then(all => all.filter(r => !r.draft).map(r => ({
-    tag: r.tag_name, date: (r.published_at || "").slice(0, 10), notes: ownWords(r.body), ...kindOf(r.tag_name),
+    tag: r.tag_name, date: (r.published_at || "").slice(0, 10), notes: ownWords(r.body), changes: [], ...kindOf(r.tag_name),
     files: r.assets.filter(a => isFile(a.name)).map(a => ({ name: a.name, url: a.browser_download_url, size: a.size })),
   })).filter(v => v.files.length)).catch(() => { miss(); return []; });
 
@@ -120,7 +120,7 @@ const CONFIG = {
         const same = old.files.find(o => isApk(o) === isApk(f));
         if (same) old.files[old.files.indexOf(same)] = { ...f, size: f.size || (f.name === same.name ? same.size : 0) }; else old.files.push(f);
       }
-      old.date = v.date || old.date; old.notes = v.notes || old.notes; old.type = v.type; old.hotfix = v.hotfix || old.hotfix;
+      old.date = v.date || old.date; old.notes = v.notes || old.notes; old.changes = v.changes.length ? v.changes : old.changes; old.type = v.type; old.hotfix = v.hotfix || old.hotfix;
     }
     return [...all.values()].sort(newestFirst);
   };
@@ -184,7 +184,9 @@ const CONFIG = {
     show();
   };
 
-  // one row for each version
+  const opened = new Set();   // the drop-downs you opened stay open when you switch between the kinds
+
+  // one row for each version: its tags, date and one line about it, the button on the right, and what's new as a drop-down
   const showList = (list, failed, none) => {
     const ul = $("versions"), status = $("status");
     if (!ul) return;
@@ -200,7 +202,16 @@ const CONFIG = {
         aim(a, f); files.append(a);
       }
       li.append(files);
-      if (v.notes) li.append(make("p", "notes", v.notes));
+      const changes = v.changes.length ? v.changes : v.notes.split("\n").map(l => l.replace(/^\s*[-*•]\s*/, "").trim()).filter(Boolean);
+      if (changes.length) {
+        const more = make("details"), points = make("ul");
+        points.append(...changes.map(c => make("li", "", c)));
+        more.append(make("summary", "", "What's new"));
+        if (v.notes && v.changes.length > 1) more.append(make("p", "notes", v.notes));
+        more.append(points); more.open = opened.has(v.tag);
+        more.addEventListener("toggle", () => { if (more.open) opened.add(v.tag); else opened.delete(v.tag); });
+        li.append(more);
+      }
       return li;
     }));
     status.textContent = failed ? (list.length ? "Some versions may be missing: GitHub couldn't be reached." : "The list couldn't be loaded. Check your connection and open this page again.")
