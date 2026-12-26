@@ -3,7 +3,7 @@
     "file": "SkyblockClient-v0.2.2.73-beta.apk",
     "date": "2026-12-26",
     "size": 15003977,
-    "tags": ["Beta"],
+    "tags": ["Dev"],
     "notes": "The app now runs on its own Minecraft library, AtomicProtocolLib, and joins every version up to 26.4.1.",
     "changes": [
       "Join as any Java Edition version from 1.8 to 26.4.1. New: 26.2, 26.3, 26.4 and 26.4.1.",
@@ -16,7 +16,7 @@
     "file": "SkyblockClient-v0.2.2.73-beta.ipa",
     "date": "2026-12-26",
     "size": 18341806,
-    "tags": ["Beta"]
+    "tags": ["Dev"]
   },
   {
     "file": "SkyblockClient-v0.2.2.72-beta.apk",
