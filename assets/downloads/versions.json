@@ -8,8 +8,15 @@
     "changes": [
       "Join as any Java Edition version from 1.8 to 26.4.1. New: 26.2, 26.3, 26.4 and 26.4.1.",
       "The app uses its own library to talk to servers, so new Minecraft versions can be added sooner. The download is 4 MB smaller.",
-      "Interact opens a chest even when an item lies on the ground next to it."
+      "Interact opens a chest even when an item lies on the ground next to it.",
+      "iOS: the first iPhone file. It can sign in and join servers, but it hasn't been tried on a real iPhone yet. Install it with AltStore, Sideloadly or TrollStore."
     ]
+  },
+  {
+    "file": "SkyblockClient-v0.2.2.73-beta.ipa",
+    "date": "2026-12-26",
+    "size": 18341806,
+    "tags": ["Beta"]
   },
   {
     "file": "SkyblockClient-v0.2.2.72-beta.apk",

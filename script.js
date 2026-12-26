@@ -69,6 +69,9 @@ const CONFIG = {
   const isApk = f => /\.apk$/i.test(f.name);
   const TAG = /v\d+(?:\.\d+)*(?:-[a-z]+)*/i;
   const numbers = tag => (tag.match(/\d+/g) || []).map(Number);
+  // Android and iOS: which phones a version has a file for. The files say it themselves.
+  const PHONES = { android: ["Android", isApk], ios: ["iOS", f => !isApk(f)] };
+  const has = (v, phone) => v.files.some(PHONES[phone][1]);
   const isTest = v => v.type !== "full";
   const newestFirst = (a, b) => {
     const x = numbers(a.tag), y = numbers(b.tag);
@@ -148,6 +151,7 @@ const CONFIG = {
   // a tag that looks like the ping in the app: a tinted pill, with signal bars for the kinds
   const tagOf = kind => {
     if (kind === "hotfix") return make("span", "tag hotfix", "Hotfix");
+    if (PHONES[kind]) return make("span", "tag phone " + kind, PHONES[kind][0]);
     const t = make("span", "tag " + kind), bars = make("span", "bars");
     bars.setAttribute("aria-hidden", "true");
     for (let i = 0; i < 4; i++) bars.append(make("i", i < KINDS[kind][1] ? "on" : ""));
@@ -155,32 +159,48 @@ const CONFIG = {
     return t;
   };
 
-  // versions.html: the row of kinds to shift between, and Hotfix, which works together with any of them.
-  // What you chose is in the address (versions.html#beta+hotfix), so a link can open the page that way.
+  // versions.html: the row of kinds to shift between, and Android, iOS and Hotfix, which work together with any of them.
+  // What you chose is in the address (versions.html#beta+hotfix, versions.html#ios), so a link can open the page that way.
   const showKinds = (list, failed) => {
     const box = $("kinds");
     if (!box) return showList(list, failed);
-    let [kind, extra] = location.hash.slice(1).split("+");
-    if (kind === "hotfix") { kind = "all"; extra = "hotfix"; }
-    let now = KINDS[kind] ? kind : "all", only = extra === "hotfix";
+    const asked = location.hash.slice(1).split("+");
+    let now = asked.find(w => KINDS[w]) || "all", phone = asked.find(w => PHONES[w]) || "", only = asked.includes("hotfix");
+    const phones = make("div", "seg"), phoneButtons = new Map();
+    phones.setAttribute("role", "group"); phones.setAttribute("aria-label", "Phone");
     const group = make("div", "seg"), hot = make("button", "hot"), buttons = new Map();
     group.setAttribute("role", "group"); group.setAttribute("aria-label", "Kind of version");
-    const fits = (v, k) => (k === "all" || v.type === k) && (!only || v.hotfix);
+    const fits = (v, k, p = phone, h = only) => (k === "all" || v.type === k) && (!p || has(v, p)) && (!h || v.hotfix);
+    const count = (...choice) => list.filter(v => fits(v, ...choice)).length;
     const show = () => {
-      for (const [k, b] of buttons) { b.setAttribute("aria-pressed", String(k === now)); b.lastChild.textContent = list.filter(v => fits(v, k)).length; }
-      hot.setAttribute("aria-pressed", String(only)); hot.lastChild.textContent = list.filter(v => v.hotfix && (now === "all" || v.type === now)).length;
-      showList(list.filter(v => fits(v, now)), failed, now === "all" && !only ? "" : "There is no " + [only ? "hotfix" : "", now === "all" ? "" : KINDS[now][0]].filter(Boolean).join(" ") + " version yet.");
+      for (const [k, b] of buttons) { b.setAttribute("aria-pressed", String(k === now)); b.lastChild.textContent = count(k); }
+      for (const [p, b] of phoneButtons) { b.setAttribute("aria-pressed", String(p === phone)); b.lastChild.textContent = count(now, p); }
+      hot.setAttribute("aria-pressed", String(only)); hot.lastChild.textContent = count(now, phone, true);
+      // with a phone chosen, only its own files are offered
+      const shown = list.filter(v => fits(v, now)).map(v => (phone ? { ...v, files: v.files.filter(PHONES[phone][1]) } : v));
+      const words = [only ? "hotfix" : "", now === "all" ? "" : KINDS[now][0], phone ? PHONES[phone][0] : ""].filter(Boolean).join(" ");
+      showList(shown, failed, words && "There is no " + words + " version yet.");
     };
-    const choose = () => { history.replaceState(null, "", now === "all" && !only ? location.pathname + location.search : "#" + now + (only ? "+hotfix" : "")); show(); };
+    const choose = () => {
+      const words = [now === "all" ? "" : now, phone, only ? "hotfix" : ""].filter(Boolean);
+      history.replaceState(null, "", words.length ? "#" + words.join("+") : location.pathname + location.search); show();
+    };
     for (const k of ["all", ...Object.keys(KINDS)]) {
       const b = make("button", k); b.type = "button";
       b.append(k === "all" ? "All" : KINDS[k][0], make("small"));
       b.addEventListener("click", () => { now = k; choose(); });
       buttons.set(k, b); group.append(b);
     }
+    // pressing the chosen phone again shows both
+    for (const p of Object.keys(PHONES)) {
+      const b = make("button", "phone " + p); b.type = "button"; b.title = "Show only " + PHONES[p][0];
+      b.append(PHONES[p][0], make("small"));
+      b.addEventListener("click", () => { phone = phone === p ? "" : p; choose(); });
+      phoneButtons.set(p, b); phones.append(b);
+    }
     hot.type = "button"; hot.append("Hotfix", make("small")); hot.title = "Show only hotfixes";
     hot.addEventListener("click", () => { only = !only; choose(); });
-    box.replaceChildren(group, hot); box.hidden = false;
+    box.replaceChildren(group, phones, hot); box.hidden = false;
     show();
   };
 
@@ -195,10 +215,11 @@ const CONFIG = {
       const head = make("div", "head");
       head.append(make("h2", "", v.tag.replace(/-(alpha|beta|dev|hotfix)\b/gi, "")), tagOf(v.type));
       if (v.hotfix) head.append(tagOf("hotfix"));
+      for (const p of Object.keys(PHONES)) if (has(v, p)) head.append(tagOf(p));
       li.append(head, make("p", "meta", date(v)));
-      for (const f of v.files) {
-        const a = make("a", "btn small", isApk(f) ? "Download" : "iPhone file (.ipa)");
-        a.append(make("small", "", size(f))); a.setAttribute("aria-label", (isApk(f) ? "Download " : "Download the iPhone file of ") + v.tag);
+      for (const f of [...v.files].sort((a, b) => isApk(b) - isApk(a))) {
+        const phone = PHONES[isApk(f) ? "android" : "ios"][0], a = make("a", "btn small", "Download");
+        a.append(make("small", "", [phone, size(f)].filter(Boolean).join(", "))); a.setAttribute("aria-label", "Download " + v.tag + " for " + phone);
         aim(a, f); files.append(a);
       }
       li.append(files);

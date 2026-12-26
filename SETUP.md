@@ -34,6 +34,7 @@ Pressing **Download for Android** downloads the file straight away. **Versions**
 1. In this repo, open `assets/downloads/` › **Add file › Upload files**, and drop in the APK, e.g. `SkyblockClient-v0.2.3-beta.apk`.
 2. **Commit changes.** That's all: the website lists every `.apk` and `.ipa` in the folder by itself, a minute or so later.
 
+- **The Android and iOS tags come by themselves:** `.apk` = Android, `.ipa` = iOS. For both in one row, give the two files the same name, e.g. `SkyblockClient-v0.2.3-beta.apk` and `SkyblockClient-v0.2.3-beta.ipa`.
 - **Keep the version in the file's name** (`v0.2.3-beta`): the site reads it from there.
 - **Leave the older files there** if you want people to be able to download them. Delete a file to take it off the list.
 - **GitHub's limits:** 25 MB for a file uploaded in the browser, 100 MB with git.

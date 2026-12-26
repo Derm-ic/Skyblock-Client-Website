@@ -159,7 +159,8 @@ Add `"tags"` to it in `assets/downloads/versions.json`:
 ```
 - **One kind:** `"Full Release"`, `"Beta"`, `"Alpha"` or `"Dev"`. Leave it out and the file's name decides: `-beta`, `-alpha` or `-dev` at the end, and nothing means Full Release.
 - **`"Hotfix"` is an extra** next to any of them.
-- **The buttons on top of the list** switch between the kinds. **Hotfix** works together with them: Beta + Hotfix shows only beta hotfixes. A link can open the page that way: `versions.html#beta` or `versions.html#beta+hotfix`.
+- **The buttons on top of the list** switch between the kinds. **Android**, **iOS** and **Hotfix** work together with them: Beta + Hotfix shows only beta hotfixes. Press one again to turn it off.
+- **Android and iOS** aren't written anywhere: an `.apk` gives the row the Android tag, an `.ipa` the iOS tag. A link can open the page that way: `versions.html#beta`, `versions.html#ios` or `versions.html#beta+hotfix`.
 - **The Download button** gets the newest Full Release. Without one: the newest that isn't Dev.
 - **Their colours** are `--full`, `--beta`, `--alpha`, `--dev` and `--hotfix` in `style.css` (dark and light). **Names and bars:** `script.js › KINDS`.
 

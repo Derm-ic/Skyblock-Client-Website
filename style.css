@@ -113,9 +113,9 @@ summary{cursor:pointer;font-weight:700;padding:14px 0}
 details p{color:var(--muted);margin:0 0 18px}
 
 /* tags on versions, like the ping in the app: --c is the tag's colour. A kind has signal bars; Hotfix is an extra next to it. */
-:root{--full:#4fd06a;--beta:#6db3ff;--alpha:#ffb938;--dev:#c79bff;--hotfix:#ff8a80}
-:root[data-theme="light"]{--full:#1c7a33;--beta:#1a62b3;--alpha:#8f5a00;--dev:#7440bd;--hotfix:#b8322a}
-.full{--c:var(--full)}.beta{--c:var(--beta)}.alpha{--c:var(--alpha)}.dev{--c:var(--dev)}.hotfix,.hot{--c:var(--hotfix)}
+:root{--full:#4fd06a;--beta:#6db3ff;--alpha:#ffb938;--dev:#c79bff;--hotfix:#ff8a80;--android:#3fd0b6;--ios:#b8c4da}
+:root[data-theme="light"]{--full:#1c7a33;--beta:#1a62b3;--alpha:#8f5a00;--dev:#7440bd;--hotfix:#b8322a;--android:#0a7263;--ios:#4b5a75}
+.full{--c:var(--full)}.beta{--c:var(--beta)}.alpha{--c:var(--alpha)}.dev{--c:var(--dev)}.hotfix,.hot{--c:var(--hotfix)}.android{--c:var(--android)}.ios{--c:var(--ios)}
 .tag{display:inline-flex;align-items:center;gap:7px;padding:3px 11px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);border-radius:99px;background:color-mix(in srgb,var(--c) 13%,transparent);color:var(--c);font-size:14px;line-height:1.45;font-weight:700;white-space:nowrap}
 .tag.hotfix{border-style:dashed}
 .tag.hotfix::before{content:"+";margin-right:-3px}
@@ -123,6 +123,9 @@ details p{color:var(--muted);margin:0 0 18px}
 .bars i{width:3px;height:4px;border-radius:1px;background:currentColor;opacity:.28}
 .bars i:nth-child(2){height:6px}.bars i:nth-child(3){height:8.5px}.bars i:nth-child(4){height:11px}
 .bars i.on{opacity:1}
+
+/* Android and iOS: a little phone in front */
+.phone::before{content:"";width:7px;height:12px;border:1.5px solid currentColor;border-radius:2.5px}
 
 /* shifting between the kinds */
 .kinds{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:26px 0 0}
